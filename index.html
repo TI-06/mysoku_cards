@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>参照ログイン</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-body">
+  <div class="login-box">
+    <h1>物件参照ログイン</h1>
+    <input id="userid" placeholder="ユーザーID" class="input-text">
+    <button id="loginBtn" class="btn">ログイン</button>
+    <p id="msg" class="error"></p>
+  </div>
+
+  <script type="module">
+    document.getElementById("loginBtn").onclick = async () => {
+      const uid = document.getElementById("userid").value.trim();
+      if (!uid) return;
+      try {
+        const res  = await fetch("account.txt?"+Date.now());
+        const text = await res.text();
+        const allowed = text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+        if (allowed.includes(uid)) {
+          sessionStorage.setItem("viewer", uid);
+          location.href = "browse.html";
+        } else {
+          document.getElementById("msg").textContent = "ユーザーが存在しません";
+        }
+      } catch(e) {
+        document.getElementById("msg").textContent = "認証情報を取得できません";
+      }
+    };
+  </script>
+</body>
+</html>
